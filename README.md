@@ -111,11 +111,6 @@ Test API: Use Thunder Client or Postman
 - [ ] NGINX load balancing
 - [ ] Monitoring & logging
 
-### Contributors:
-- **Likhith Kunapareddy** - Full Stack Development
-- **Swad** - DevOps & Cloud Infrastructure (Upcoming)
-- **Shan** - Frontend (React.js) (Upcoming)
-- **Har** - Integration & Testing (Upcoming)
 
 ### Next Phase:
 Working with DevOps engineer to:
