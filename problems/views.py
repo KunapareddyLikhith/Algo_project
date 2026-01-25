@@ -12,7 +12,7 @@ from .serializers import (
     UserRegistrationSerializer, UserSerializer,
     LeaderboardSerializer, DashboardSerializer
 )
-
+from .executor import CodeExecutor
 
 # Authentication Views
 class UserRegistrationView(APIView):
@@ -104,27 +104,79 @@ class ProblemDetailView(generics.RetrieveAPIView):
 # Submission Views
 class SubmissionCreateView(APIView):
     """API endpoint to submit code"""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]  # Temporary for testing
     
     def post(self, request):
-        serializer = SubmissionCreateSerializer(
-            data=request.data,
-            context={'request': request}
-        )
+        executor = CodeExecutor()
         
-        if serializer.is_valid():
-            submission = serializer.save()
+        # Manually create submission for testing
+        problem_id = request.data.get('problem')
+        code = request.data.get('code')
+        language = request.data.get('language')
+        
+        if not problem_id or not code or not language:
+            return Response({
+                'error': 'Missing required fields: problem, code, language'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        try:
+            problem = Problem.objects.get(id=problem_id)
             
-            # TODO: Add to execution queue (Week 6-7)
-            # For now, just save with PENDING status
+            # Get or create a test user (temporary)
+            user, _ = CustomUser.objects.get_or_create(
+                username='testuser',
+                defaults={'email': 'test@test.com'}
+            )
+            
+            # Create submission
+            submission = Solution.objects.create(
+                problem=problem,
+                user=user,
+                code=code,
+                language=language,
+                verdict='PENDING'
+            )
+            
+            # Get test cases
+            test_cases = problem.test_cases.all()
+            
+            if not test_cases.exists():
+                submission.verdict = 'CE'
+                submission.error_message = 'No test cases available'
+                submission.save()
+                return Response({
+                    'error': 'No test cases available'
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Execute code
+            executor = CodeExecutor()
+            result = executor.execute_code(
+                code=code,
+                language=language,
+                test_cases=test_cases,
+                time_limit=problem.time_limit,
+                memory_limit=problem.memory_limit
+            )
+            
+            # Update submission
+            submission.verdict = result['verdict']
+            submission.runtime = result.get('runtime', 0)
+            submission.test_cases_passed = result.get('test_cases_passed', 0)
+            submission.total_test_cases = result.get('total_test_cases', 0)
+            submission.error_message = result.get('error', None)
+            submission.save()
+            
+            executor.cleanup()
             
             return Response({
-                'message': 'Submission received',
+                'message': 'Code executed',
                 'submission': SubmissionSerializer(submission).data
             }, status=status.HTTP_201_CREATED)
-        
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
+            
+        except Problem.DoesNotExist:
+            return Response({'error': 'Problem not found'}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class SubmissionListView(generics.ListAPIView):
     """API endpoint to list user's submissions"""

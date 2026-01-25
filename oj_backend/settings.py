@@ -47,7 +47,7 @@ INSTALLED_APPS = [
     'users',
 ]
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',  # Add this at top
+    'corsheaders.middleware.CorsMiddleware',  
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -85,7 +85,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'online_judge',
         'USER': 'root',
-        'PASSWORD': 'Root#134',
+        'PASSWORD': 'MyDatabase#134',
         'HOST': 'localhost',
         'PORT': '3306',
         'OPTIONS': {
@@ -143,8 +143,13 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_CREDENTIALS = True
 
 # REST Framework
+# At bottom of oj_backend/settings.py
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
+    ],
+    'DEFAULT_AUTHENTICATION_CLASSES': [],  # Disables session auth
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
     ],
 }
