@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: oj_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: MyDatabase#134
+      MYSQL_DATABASE: online_judge
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Django Backend
+  web:
+    build: .
+    container_name: oj_backend
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_PORT=3306
+      - DATABASE_NAME=online_judge
+      - DATABASE_USER=root
+      - DATABASE_PASSWORD=MyDatabase#134
+
+volumes:
+  mysql_data:
