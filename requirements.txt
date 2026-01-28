@@ -1,8 +1,8 @@
-asgire==3.11.0
+asgiref==3.11.0
 Django=5.2.10
 django-cors-headers==4.9.0
 djangorestframework==3.16.1
 docker==7.1.0
 PyMySQL==1.1.2
 cryptography==46.0.3
-request==2.32.5
+requests==2.32.5
