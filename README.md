@@ -292,7 +292,7 @@ This project is for educational purposes.
 
 - Inspired by platforms like LeetCode, CodeChef, and Codeforces
 - Built as part of a learning project
-- Special thanks to instructors and mentors
+- Special thanks to instructors and mentors of Algo University
 
 ---
 
